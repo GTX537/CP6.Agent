@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="CP6.Platform.Abstractions" />
+    <PackageReference Include="CP6.Platform.AspNetCore" />
+    <PackageReference Include="CP6.Platform.EntityFramework" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+</Project>

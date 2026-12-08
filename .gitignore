@@ -1,0 +1,15 @@
+[Bb]in/
+[Oo]bj/
+TestResults/
+artifacts/
+.vs/
+*.user
+*.suo
+
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+NuGet.local.Config
+appsettings.Local.json

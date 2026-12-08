@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <Cp6PlatformVersion>[0.11.0]</Cp6PlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="CP6.Platform.Abstractions" Version="$(Cp6PlatformVersion)" />
+    <PackageVersion Include="CP6.Platform.AspNetCore" Version="$(Cp6PlatformVersion)" />
+    <PackageVersion Include="CP6.Platform.EntityFramework" Version="$(Cp6PlatformVersion)" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="[10.0.4]" />
+  </ItemGroup>
+</Project>

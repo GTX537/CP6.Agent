@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CP6.Agent.Host/CP6.Agent.Host.csproj" />
+    <Project Path="src/CP6.Agent.Infrastructure/CP6.Agent.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CP6.Agent.PlatformProbe/CP6.Agent.PlatformProbe.csproj" />
+  </Folder>
+</Solution>
