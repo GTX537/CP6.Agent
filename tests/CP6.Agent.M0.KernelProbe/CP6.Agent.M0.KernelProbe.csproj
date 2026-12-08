@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/CP6.Agent.Infrastructure/CP6.Agent.Infrastructure.csproj" />
+    <None Update="*.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
