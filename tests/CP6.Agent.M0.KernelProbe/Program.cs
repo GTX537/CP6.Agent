@@ -16,9 +16,22 @@ internal static class Program
             await Kernel.WakeWorker(args[1]);
             return;
         }
-        if (args is not ["kernel"])
-            throw new ArgumentException("用法：kernel");
-        await Kernel.Run();
+        if (args.Length == 2 && args[0] == "intent-owner")
+        {
+            await IntentOwner.Serve(args[1]);
+            return;
+        }
+        switch (args)
+        {
+            case ["kernel"]:
+                await Kernel.Run();
+                break;
+            case ["intent"]:
+                await Intent.Run();
+                break;
+            default:
+                throw new ArgumentException("用法：kernel | intent");
+        }
     }
 }
 
