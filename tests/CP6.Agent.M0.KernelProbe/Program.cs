@@ -21,6 +21,16 @@ internal static class Program
             await IntentOwner.Serve(args[1]);
             return;
         }
+        if (args is ["ticket-signer", var signingSchema])
+        {
+            await TicketSigner.Serve(signingSchema);
+            return;
+        }
+        if (args is ["ticket-fault-81" or "ticket-fault-82", var faultSchema])
+        {
+            await TicketAuthority.Fault(faultSchema, args[0] == "ticket-fault-81" ? 81 : 82);
+            return;
+        }
         switch (args)
         {
             case ["kernel"]:
@@ -29,8 +39,11 @@ internal static class Program
             case ["intent"]:
                 await Intent.Run();
                 break;
+            case ["ticket"]:
+                await Ticket.Run();
+                break;
             default:
-                throw new ArgumentException("用法：kernel | intent");
+                throw new ArgumentException("用法：kernel | intent | ticket");
         }
     }
 }
@@ -62,12 +75,12 @@ internal static class Probe
         var marker = anchor ? "cp6-agent-m0-03-a-anchor" : "cp6-agent-m0-03-a-runtime";
         var proof = await Value<string>(db, """
             SELECT session_user || '|' || current_user || '|' ||
-              shobj_description(oid, 'pg_database') || '|' || current_setting('server_version') ||
+              shobj_description(oid, 'pg_database') || '|' || current_setting('server_version') || '|' || current_setting('server_version_num') ||
               '|' || (inet_server_addr() IS NULL)::text
             FROM pg_database WHERE datname = current_database()
             """);
         Expect(proof is not null && proof.StartsWith(role + "|" + role + "|" + marker + "|18.6", StringComparison.Ordinal)
-            && proof.EndsWith("|true", StringComparison.Ordinal), "核实身份、登记标记、PostgreSQL 18.6 和 Unix socket");
+            && proof.EndsWith("|180006|true", StringComparison.Ordinal), "核实身份、登记标记、PostgreSQL 18.6 和 Unix socket");
         Console.WriteLine("数据库身份 " + proof);
     }
 

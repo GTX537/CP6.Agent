@@ -89,7 +89,30 @@ internal static partial class Kernel
             await Value<bool>(db, $"SELECT held AND winner IS NULL AND state='Waiting' FROM {schema}.wait_slot WHERE slot_id='restart'"),
             "回滚后同时复原事件、等待状态及槽位");
         using var worker = Child("wake-worker", schema);
-        Expect(await Read(worker) == $"wake|{worker.Id}|Waiting|Awakened", "新进程从数据库接续并唤醒");
+        await using (var slotGate = await db.BeginTransactionAsync())
+        {
+            var blocker = await Value<int>(db, "SELECT pg_backend_pid()", slotGate);
+            await Value<string>(db, $"SELECT slot_id FROM {schema}.wait_slot WHERE slot_id='restart' FOR UPDATE", slotGate);
+            await worker.StandardInput.WriteLineAsync("resume");
+            var ready = (await Read(worker))?.Split('|');
+            if (ready is not ["waiting", var observedProcess, var workerBackend, "Waiting"] ||
+                observedProcess != worker.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) ||
+                !int.TryParse(workerBackend, out var workerPid))
+            {
+                throw new InvalidOperationException("新进程从数据库恢复 Waiting");
+            }
+            var blocked = false;
+            for (var i = 0; i < 40 && !blocked; i++)
+            {
+                blocked = await Value<bool>(db, $"SELECT {blocker}=ANY(pg_blocking_pids({workerPid}))", slotGate);
+                if (!blocked)
+                    await Task.Delay(50);
+            }
+            Expect(blocked, "事件写入先取得等待槽的行锁");
+            await slotGate.CommitAsync();
+            Pass($"04 等待槽锁后端={blocker}，事件写入后端={workerPid}，实测阻塞");
+        }
+        Expect(await Read(worker) == $"wake|{worker.Id}|Awakened", "新进程从数据库接续并唤醒");
         await Finish(worker);
         var slots = await Value<string>(db, $"""
             SELECT string_agg(slot_id || '=' || state || '/' || held::text || '/' || COALESCE(winner,'∅'), ',' ORDER BY slot_id)
@@ -104,8 +127,11 @@ internal static partial class Kernel
         ValidateSchema(schema);
         await using var source = Source(TenantA);
         await using var db = await source.OpenConnectionAsync();
+        Expect(await Console.In.ReadLineAsync() == "resume", "控制器已取得等待槽锁");
         var state = await Value<string>(db, $"SELECT state FROM {schema}.wait_slot WHERE slot_id='restart'");
+        var backend = await Value<int>(db, "SELECT pg_backend_pid()");
+        Console.WriteLine($"waiting|{Environment.ProcessId}|{backend}|{state}");
         var after = await Value<string>(db, $"SELECT {schema}.record_event('restart','durable')");
-        Console.WriteLine($"wake|{Environment.ProcessId}|{state}|{after}");
+        Console.WriteLine($"wake|{Environment.ProcessId}|{after}");
     }
 }
