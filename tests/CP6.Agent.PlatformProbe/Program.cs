@@ -41,6 +41,19 @@ if (context.Database.ProviderName != "Npgsql.EntityFrameworkCore.PostgreSQL")
 
 Console.WriteLine("POC-R4-01 接口探针通过。已加载 Trusted Context V1、HTTP V2、Inbox V1、Outbox V2 和 Npgsql。");
 
+if (args.SequenceEqual(["--m0-02"]))
+{
+    await ProbeIdentity.Verify();
+    var env = new M0Environment();
+    await ProbeDatabase.Run(env, async schema =>
+    {
+        await DatabaseChecks.Run(env, schema);
+        await InboxChecks.Run(env, schema);
+        await OutboxChecks.Run(env, schema);
+        await HttpChecks.Run(env, schema);
+    });
+}
+
 static void AssertMethod(Type owner, string method, Type result, params Type[] parameters)
 {
     if (owner.GetMethod(method, parameters)?.ReturnType != result)
