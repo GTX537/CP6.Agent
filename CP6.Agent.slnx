@@ -5,5 +5,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CP6.Agent.PlatformProbe/CP6.Agent.PlatformProbe.csproj" />
+    <Project Path="tests/CP6.Agent.M0.KernelProbe/CP6.Agent.M0.KernelProbe.csproj" />
+    <Project Path="tests/CP6.Agent.M0.FrameworkProbe/Framework/Framework.csproj" />
+    <Project Path="tests/CP6.Agent.M0.FrameworkProbe/Lightweight/Lightweight.csproj" />
   </Folder>
 </Solution>
